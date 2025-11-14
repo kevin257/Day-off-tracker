@@ -5,7 +5,84 @@ import { getCurrentYearPeriod, formatDate } from './utils/dateUtils.js';
 import { initCalendar } from './components/calendar.js';
 import { renderAnalytics } from './components/analytics.js';
 
+// --- Translations ---
+const translations = {
+  en: {
+    title: "Days Off Tracker",
+    settings: "Settings",
+    allowance: "Annual Allowance",
+    resetDate: "Reset Date (MM‑DD)",
+    saveSettings: "Save Settings",
+    selectDay: "Select a Day Off",
+    reasonPlaceholder: "Reason (e.g., Vacation)",
+    addDay: "Add Day Off",
+    status: "Status",
+    remainingDays: "Remaining Days",
+    daysTaken: "Days Taken",
+    calendar: "Calendar View",
+    analytics: "Analytics",
+    totalTaken: "Total days taken:",
+    remaining: "Remaining days:",
+    byCategory: "By Category",
+    byMonth: "By Month",
+    edit: "Edit",
+    delete: "Delete"
+  },
+  es: {
+    title: "Seguimiento de Días Libres",
+    settings: "Configuración",
+    allowance: "Días Anuales Permitidos",
+    resetDate: "Fecha de Reinicio (MM‑DD)",
+    saveSettings: "Guardar Configuración",
+    selectDay: "Selecciona un Día Libre",
+    reasonPlaceholder: "Motivo (ej. Vacaciones)",
+    addDay: "Agregar Día Libre",
+    status: "Estado",
+    remainingDays: "Días Restantes",
+    daysTaken: "Días Tomados",
+    calendar: "Vista del Calendario",
+    analytics: "Analítica",
+    totalTaken: "Días tomados:",
+    remaining: "Días restantes:",
+    byCategory: "Por Categoría",
+    byMonth: "Por Mes",
+    edit: "Editar",
+    delete: "Eliminar"
+  }
+};
+
 const settingsKey = 'settings';
+
+function getLanguage() {
+  return localStorage.getItem('language') || 'en';
+}
+
+function setLanguage(lang) {
+  localStorage.setItem('language', lang);
+  applyTranslations();
+}
+
+function t(key) {
+  const lang = getLanguage();
+  return translations[lang][key] || key;
+}
+
+function applyTranslations() {
+  document.getElementById('appTitle').textContent = t('title');
+  document.getElementById('settingsTitle').textContent = t('settings');
+  document.getElementById('selectDayTitle').textContent = t('selectDay');
+  document.getElementById('statusTitle').textContent = t('status');
+  document.getElementById('daysTakenTitle').textContent = t('daysTaken');
+  document.getElementById('calendarTitle').textContent = t('calendar');
+  document.getElementById('analyticsTitle').textContent = t('analytics');
+
+  document.getElementById('allowanceLabel').textContent = t('allowance') + ":";
+  document.getElementById('resetDateLabel').textContent = t('resetDate') + ":";
+
+  document.getElementById('saveSettings').textContent = t('saveSettings');
+  document.getElementById('reasonInput').placeholder = t('reasonPlaceholder');
+  document.getElementById('addDayOff').textContent = t('addDay');
+}
 
 function loadSettings() {
   const settings = JSON.parse(localStorage.getItem(settingsKey)) || {
@@ -23,7 +100,7 @@ function saveSettings() {
   const settings = { allowance, resetDate };
   localStorage.setItem(settingsKey, JSON.stringify(settings));
   updateStatus();
-  // Trigger updates
+  // Trigger other updates
   window.dispatchEvent(new Event('entriesChanged'));
 }
 
@@ -40,7 +117,8 @@ function updateStatus() {
   const settings = loadSettings();
   const usedEntries = getCurrentEntriesInPeriod();
   const remaining = settings.allowance - usedEntries.length;
-  document.getElementById('remainingDays').innerText = `Remaining Days: ${remaining} / ${settings.allowance}`;
+  document.getElementById('remainingDays').innerText =
+    `${t('remainingDays')}: ${remaining} / ${settings.allowance}`;
 }
 
 function updateList() {
@@ -55,8 +133,8 @@ function updateList() {
       <br><small>Created: ${new Date(entry.createdAt).toLocaleString()}</small>
       <br><small>Updated: ${new Date(entry.updatedAt).toLocaleString()}</small>
       <br>
-      <button data-date="${entry.date}" class="edit-btn">Edit</button>
-      <button data-date="${entry.date}" class="delete-btn">Delete</button>
+      <button data-date="${entry.date}" class="edit-btn">${t('edit')}</button>
+      <button data-date="${entry.date}" class="delete-btn">${t('delete')}</button>
     `;
     list.appendChild(li);
   });
@@ -75,16 +153,14 @@ function updateList() {
   });
 }
 
-let currentEditDate = null;
-
 function editEntry(dateStr) {
   const entries = loadEntries();
   const entry = entries.find(e => e.date === dateStr);
   if (!entry) return;
 
-  const newReason = prompt('Edit reason:', entry.reason);
-  if (newReason === null) return; // cancelled
-  const newCategory = prompt('Edit category (Vacation, Personal, Sick):', entry.category);
+  const newReason = prompt(t('reasonPlaceholder'), entry.reason);
+  if (newReason === null) return;
+  const newCategory = prompt(`${t('selectDay')} (${entry.category})`, entry.category);
   if (newCategory === null) return;
 
   entry.reason = newReason;
@@ -98,7 +174,7 @@ function editEntry(dateStr) {
 }
 
 function deleteEntry(dateStr) {
-  if (!confirm(`Delete day off for ${dateStr}?`)) return;
+  if (!confirm(`${t('delete')} ${dateStr}?`)) return;
   let entries = loadEntries();
   entries = entries.filter(e => e.date !== dateStr);
   saveEntries(entries);
@@ -111,7 +187,7 @@ function deleteEntry(dateStr) {
 function addDayOffEntry(dateStr, reason, category) {
   const entries = loadEntries();
   if (entries.some(e => e.date === dateStr)) {
-    alert("You already marked this day.");
+    alert(t('addDay') + " — " + t('remainingDays') + " error");
     return;
   }
 
@@ -123,7 +199,7 @@ function addDayOffEntry(dateStr, reason, category) {
   });
 
   if (used.length >= settings.allowance) {
-    alert("You have reached your allowance limit!");
+    alert(t('remainingDays') + " — " + t('addDay') + " error");
     return;
   }
 
@@ -143,6 +219,7 @@ function addDayOffEntry(dateStr, reason, category) {
   window.dispatchEvent(new Event('entriesChanged'));
 }
 
+// Event bindings
 document.getElementById('saveSettings').addEventListener('click', () => {
   saveSettings();
 });
@@ -152,7 +229,7 @@ document.getElementById('addDayOff').addEventListener('click', () => {
   const reason = document.getElementById('reasonInput').value.trim();
   const category = document.getElementById('categoryInput').value;
   if (!date || !reason || !category) {
-    alert("Please complete all fields.");
+    alert(t('reasonPlaceholder'));
     return;
   }
   addDayOffEntry(date, reason, category);
@@ -160,7 +237,14 @@ document.getElementById('addDayOff').addEventListener('click', () => {
   document.getElementById('dayOffPicker').value = '';
 });
 
+const langSelect = document.getElementById('languageSelect');
+langSelect.value = getLanguage();
+langSelect.addEventListener('change', (e) => {
+  setLanguage(e.target.value);
+});
+
 window.addEventListener('DOMContentLoaded', () => {
+  applyTranslations();
   loadSettings();
   updateStatus();
   updateList();

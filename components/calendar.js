@@ -92,7 +92,7 @@ function changeMonth(delta) {
 function handleDayClick(dateStr) {
   if (!rangeStart) {
     rangeStart = dateStr;
-    alert(`Range start set to ${dateStr}. Now click end date.`);
+    alert(`${t('selectDay')} ${dateStr}.`);
     return;
   }
   const rangeEnd = dateStr;
@@ -108,7 +108,7 @@ function handleDayClick(dateStr) {
     days.push(formatDate(new Date(d)));
   }
 
-  const reason = prompt(`Enter reason for days from ${formatDate(low)} to ${formatDate(high)}`);
+  const reason = prompt(`${t('reasonPlaceholder')} for days from ${formatDate(low)} to ${formatDate(high)}`);
   if (!reason) {
     rangeStart = null;
     return;

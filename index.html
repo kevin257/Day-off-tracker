@@ -3,30 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Yuvely's Days Off Tracker</title>
+  <title>Days Off Tracker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>Yuvely's Days Off Tracker</h1>
+      <h1 id="appTitle">Days Off Tracker</h1>
+      <select id="languageSelect">
+        <option value="en">English</option>
+        <option value="es">Español</option>
+      </select>
     </header>
 
     <section class="settings">
-      <h2>Settings</h2>
+      <h2 id="settingsTitle">Settings</h2>
       <label>
-        Annual Allowance:
+        <span id="allowanceLabel">Annual Allowance:</span>
         <input type="number" id="allowanceInput" min="1" value="15" />
       </label>
       <label>
-        Reset Date (MM‑DD):
-        <input type="text" id="resetDateInput" placeholder="MM-DD" value="01-01" />
+        <span id="resetDateLabel">Reset Date (MM‑DD):</span>
+        <input type="text" id="resetDateInput" placeholder="MM‑DD" value="01-01" />
       </label>
       <button id="saveSettings">Save Settings</button>
     </section>
 
     <section class="entry">
-      <h2>Select a Day Off</h2>
+      <h2 id="selectDayTitle">Select a Day Off</h2>
       <input type="date" id="dayOffPicker" />
       <input type="text" id="reasonInput" placeholder="Reason (e.g., Vacation)" />
       <select id="categoryInput">
@@ -38,22 +42,22 @@
     </section>
 
     <section class="status">
-      <h2>Status</h2>
+      <h2 id="statusTitle">Status</h2>
       <p id="remainingDays">Loading...</p>
     </section>
 
     <section class="list">
-      <h2>Days Taken</h2>
+      <h2 id="daysTakenTitle">Days Taken</h2>
       <ul id="dayOffList"></ul>
     </section>
 
     <section class="calendar-view">
-      <h2>Calendar View</h2>
+      <h2 id="calendarTitle">Calendar View</h2>
       <div id="calendarContainer"></div>
     </section>
 
     <section class="analytics-view">
-      <h2>Analytics</h2>
+      <h2 id="analyticsTitle">Analytics</h2>
       <div id="analyticsContainer"></div>
     </section>
   </div>
